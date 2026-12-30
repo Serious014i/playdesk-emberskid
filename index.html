@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Emberskid</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#17120f">
+  <meta name="description" content="Emberskid is a top-down drift racer. Slide to charge your turbo, then burn it to beat your own ghost on five original tracks.">
+  <link rel="icon" href="./thumbnail.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./sandbox-shim.js"></script>
+</head>
+<body>
+  <canvas id="view" aria-label="Race view"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="heat" aria-hidden="true"></div>
+
+  <div id="pads" aria-hidden="true">
+    <div class="pad-group left">
+      <div class="pad" id="pad-left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></div>
+      <div class="pad" id="pad-right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></div>
+    </div>
+    <div class="pad-group right">
+      <div class="pad pad-brake" id="pad-brake"><span>Brake</span></div>
+      <div class="pad pad-turbo" id="pad-turbo"><i id="pad-fill"></i><span>Turbo</span></div>
+    </div>
+  </div>
+
+  <section id="hud" aria-live="off">
+    <div class="hud-times">
+      <div class="hud-time" id="hud-time">0:00.000</div>
+      <div class="hud-row"><span id="hud-lap">Lap 1/3</span><span id="hud-best">Best –:––.–––</span></div>
+      <div class="hud-target" id="hud-target"><i class="medal"></i><span></span></div>
+      <div class="hud-sectors" id="hud-sectors"><i></i><i></i><i></i></div>
+    </div>
+    <div class="hud-center">
+      <div id="chain"><b id="chain-score">0</b><em id="chain-mult">x1</em></div>
+      <div id="callout"></div>
+      <div id="alert" role="alert"></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-buttons">
+        <button class="icon" id="btn-mute" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path class="solid" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+        <button class="icon" id="btn-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="solid" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      </div>
+      <canvas id="minimap" width="240" height="240" aria-label="Track map"></canvas>
+    </div>
+    <div class="hud-bottom">
+      <div class="hint" id="hint"></div>
+      <div class="gauge">
+        <div class="speed"><b id="hud-speed">0</b><small>km/h</small></div>
+        <div class="turbo" id="turbo"><i id="turbo-fill"></i><span>Turbo</span></div>
+      </div>
+    </div>
+    <div id="count"></div>
+  </section>
+
+  <section class="screen" id="screen-title">
+    <div class="title-block">
+      <h1 aria-label="Emberskid">
+        <svg class="logo" viewBox="-3 -3 146 25" aria-hidden="true">
+          <g transform="skewX(-12) translate(4 0)">
+            <path d="M10 0H0v14h10M0 7h8"/>
+            <path d="M16 14V0l6 7 6-7v14"/>
+            <path d="M34 0h8l2 2v3l-2 2h-8m8 0 2 2v3l-2 2h-8V0"/>
+            <path d="M60 0H50v14h10M50 7h8"/>
+            <path d="M66 14V0h8l2 2v4l-2 2h-8m5 0 5 6"/>
+            <path d="M92 0h-8l-2 2v3l2 2h6l2 2v3l-2 2h-8"/>
+            <path d="M98 0v14M108 0l-9 7.5 9 6.5"/>
+            <path d="M114 0v14"/>
+            <path d="M120 0h7l3 3v8l-3 3h-7z"/>
+          </g>
+          <path class="streak" d="M-2 19.4 96 18.2 140 19.6 96 20.4z"/>
+        </svg>
+      </h1>
+      <p class="tag">Slide to charge. Burn to win.</p>
+      <button class="go" id="btn-play" type="button"><span>Play</span><small id="play-track">Saltpan Loop</small></button>
+      <div class="row">
+        <button class="alt" id="btn-tracks" type="button">Tracks</button>
+        <button class="alt round" id="btn-info" type="button" aria-label="How to play and credits"><svg viewBox="0 0 24 24"><path d="M12 11v6M12 7v.4"/></svg></button>
+        <button class="alt round" id="btn-title-mute" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path class="solid" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+      </div>
+    </div>
+    <div class="keys desk"><kbd>W A S D</kbd> or <kbd>Arrows</kbd> drive <kbd>Space</kbd> turbo</div>
+    <div class="keys thumb">The throttle is automatic. You steer, brake and boost.</div>
+  </section>
+
+  <section class="screen panel-screen" id="screen-tracks">
+    <div class="panel wide">
+      <header><h2>Tracks</h2><p id="points"></p><button class="alt round" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <div class="cards scroll" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="screen panel-screen" id="screen-pause">
+    <div class="panel slim">
+      <header><h2>Paused</h2></header>
+      <div class="stack scroll">
+        <button class="go small" id="btn-resume" type="button"><span>Resume</span></button>
+        <button class="alt" id="btn-restart" type="button">Restart run</button>
+        <button class="alt" id="btn-pause-tracks" type="button">Tracks</button>
+        <button class="alt" id="btn-pause-info" type="button">How to play</button>
+        <div class="toggles">
+          <button class="alt" id="btn-music" type="button">Music on</button>
+          <button class="alt" id="btn-camera" type="button">Camera: fixed</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen panel-screen" id="screen-info">
+    <div class="panel">
+      <header><h2>How to play</h2><button class="alt round" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <div class="scroll prose">
+        <p>Three laps. Your fastest one counts for the medal, and medals unlock tracks.</p>
+        <p><b>Slide.</b> Hold a hard turn at speed, or tap the brake as you turn in, and the tail steps out.</p>
+        <p><b>Charge.</b> Sliding fills the turbo. Link slides together to raise the multiplier.</p>
+        <p><b>Burn.</b> Save the turbo for the straights. It is wasted on the grass.</p>
+        <p><b>Stay honest.</b> Pass every checkpoint. Miss one and you are sent back to the last.</p>
+        <table class="desk">
+          <tr><td><kbd>W A S D</kbd> <kbd>Arrows</kbd></td><td>Drive and steer</td></tr>
+          <tr><td><kbd>Space</kbd> <kbd>Shift</kbd></td><td>Turbo</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Restart run</td></tr>
+          <tr><td><kbd>C</kbd> <kbd>M</kbd> <kbd>P</kbd></td><td>Camera, mute, pause</td></tr>
+          <tr><td>Mouse</td><td>Hold left to drive to the pointer, right to brake, wheel for turbo</td></tr>
+        </table>
+        <p class="thumb">Left thumb steers. Right thumb brakes and fires the turbo. The throttle is automatic.</p>
+        <p class="legal">Emberskid is an original game. Code, tracks, artwork and synthesized audio copyright &copy; 2026 Serious014i. All rights reserved. No third-party assets.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen panel-screen" id="screen-results">
+    <div class="panel">
+      <header><div><p class="eyebrow" id="res-track"></p><h2 id="res-title"></h2></div><div class="medal big" id="res-medal"></div></header>
+      <div class="scroll">
+        <div class="res-best"><b id="res-best"></b><span id="res-note"></span></div>
+        <p class="res-unlock" id="res-unlock"></p>
+        <div class="res-targets" id="res-targets"></div>
+        <ol class="res-laps" id="res-laps"></ol>
+      </div>
+      <div class="actions">
+        <button class="go small" id="btn-next" type="button"><span>Next track</span></button>
+        <button class="go small" id="btn-again" type="button"><span>Race again</span></button>
+        <button class="alt" id="btn-bonus" type="button">Bonus lap<small>Watch an ad</small></button>
+        <button class="alt" id="btn-res-tracks" type="button">Tracks</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen panel-screen" id="screen-ad">
+    <div class="panel slim ad">
+      <p id="ad-text">Short break</p>
+      <button class="alt" id="btn-ad-skip" type="button">Continue</button>
+    </div>
+  </section>
+
+  <div id="toast" role="status"></div>
+  <div id="fade" aria-hidden="true"></div>
+
+  <script src="./js/util.js"></script>
+  <script src="./js/tracks.js"></script>
+  <script src="./js/physics.js"></script>
+  <script src="./js/race.js"></script>
+  <script src="./js/driver.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/ads.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/input.js"></script>
+  <script src="./js/scenery.js"></script>
+  <script src="./js/render.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

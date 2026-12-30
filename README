@@ -1,0 +1,38 @@
+EMBERSKID
+=========
+
+A top-down drift racer for desktop and mobile. Slide to charge the turbo, burn
+it on the straights, and chase your own ghost across five original tracks.
+
+RUN
+  Static files, no build step. Serve this folder and open index.html.
+
+CONTROLS
+  W A S D or arrows   drive and steer
+  Space or Shift      turbo
+  R  restart    C  camera    M  mute    P or Esc  pause
+  Mouse               hold left to drive to the pointer, right to brake,
+                      wheel for turbo
+  Touch               steer, Brake and Turbo buttons, automatic throttle
+
+RULES
+  A run is three laps and the fastest lap decides the medal.
+  Bronze, silver and gold are worth 1, 2 and 3 points; points unlock tracks.
+  Checkpoints must be passed in order. Missing one returns the car to the last.
+
+FILES
+  playdesk.json     host manifest
+  sandbox-shim.js   storage and history fallbacks for sandboxed frames
+  js/tracks.js      layouts, medal times, racing line
+  js/physics.js     fixed-step car model
+  js/race.js        gates, laps, sectors, drift chains, ghost recording
+  js/driver.js      autopilot behind the title screen
+  js/scenery.js     track themes and props
+  js/render.js      canvas renderer
+  js/audio.js       synthesized sound and music
+  js/ads.js         host ad breaks
+  js/input.js, js/ui.js, js/storage.js, js/main.js
+
+LICENSE
+  Original work. Copyright (c) 2026 Serious014i. All rights reserved.
+  See LICENSE. No third-party code, fonts, images or audio are included.
